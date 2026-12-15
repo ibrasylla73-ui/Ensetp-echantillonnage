@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: ancept-echantillonnage
+    runtime: static
+    staticPublishPath: ./public
+    buildCommand: echo "site statique, rien à compiler"
