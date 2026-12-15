@@ -23,3 +23,11 @@ Alternatives équivalentes : Netlify (glisser-déposer du dossier `public`), Clo
 
 ## Vérification
 `node test.js` rejoue le Projet 1 : n₀ = 384,16 ; n = 213,63 → 214 ; f = 0,44583 ; marges du tableau 4.
+
+## Algorithme en langage C
+`algorithme_echantillonnage.c` reprend les 7 étapes (taille n, allocation par plus forts restes, tirage, estimation) avec un commentaire sur chaque ligne.
+Compiler : `gcc algorithme_echantillonnage.c -o echantillon -lm` puis `./echantillon` (résultat attendu : n = 214, somme des nh = 214).
+
+## Réglages sans redéploiement
+Onglet « ⚙ Réglages » : sigle de l'organisation, sous-titre, valeurs par défaut (confiance, p, e, suppléants) et modèles de projet. Conservés dans le navigateur ; exportables en .json pour les partager.
+Valeurs par défaut du site pour tous : fichier `public/config.js` (un seul fichier à modifier sur GitHub).
