@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Échantillonnage ENSETP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>/* Mise en page : en-tête fixe avec synthèse N / n / f, onglets, puis panneau de travail en deux colonnes */
+:root{
+  --bg:#f4f6f5; --surface:#ffffff; --fg:#14211f; --muted:#5b6b67; --line:#d9e1de;
+  --accent:#0b6b4f; --accent-fg:#ffffff; --accent-soft:#e3efea;
+  --warn:#9a5b00; --warn-soft:#fbefd9; --bad:#a32121; --bad-soft:#f9e1e1; --ok:#17673f; --ok-soft:#ddf1e4;
+  --font:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1715; --surface:#17211f; --fg:#e7efec; --muted:#9bb0aa; --line:#2b3a37;
+  --accent:#4fc39b; --accent-fg:#06231a; --accent-soft:#1c322c;
+  --warn:#f0b35a; --warn-soft:#3a2d12; --bad:#ff8c8c; --bad-soft:#3b1b1b; --ok:#7fd9a6; --ok-soft:#173326; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1715; --surface:#17211f; --fg:#e7efec; --muted:#9bb0aa; --line:#2b3a37;
+  --accent:#4fc39b; --accent-fg:#06231a; --accent-soft:#1c322c;
+  --warn:#f0b35a; --warn-soft:#3a2d12; --bad:#ff8c8c; --bad-soft:#3b1b1b; --ok:#7fd9a6; --ok-soft:#173326; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--font)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top-in{display:flex;gap:16px;align-items:center;justify-content:space-between;padding-block:12px 8px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.brand b{font-size:17px;display:block;line-height:1.2}.brand small{color:var(--muted);font-size:12.5px}
+.mark{width:34px;height:34px;border-radius:6px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-weight:600}
+select,input[type=text],textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0}
+select{max-width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.summary{display:flex;gap:10px;flex-wrap:wrap;padding-block:4px 10px}
+.stat{display:flex;gap:8px;align-items:baseline;background:var(--accent-soft);border-radius:6px;padding:4px 10px}
+.stat span{color:var(--muted);font-size:12.5px}.stat b{font-family:var(--mono);font-size:15px;font-weight:500}
+.tabs{display:flex;gap:2px;overflow-x:auto}
+.tabs button{border:0;background:none;color:var(--muted);font:inherit;font-weight:500;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+main{padding-block:22px 40px}
+h2{font-size:20px;margin:0 0 4px}h3{font-size:15px;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.card + .card{margin-top:16px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+label.f input,label.f select{color:var(--fg)}
+label.f small{font-size:12px}
+.calc{font-family:var(--mono);font-size:13.5px;line-height:1.9;overflow-x:auto}
+.calc .res{color:var(--accent);font-weight:500}
+.big{font-family:var(--mono);font-size:30px;font-weight:500;color:var(--accent)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--accent-soft);font-weight:600;position:sticky;top:0}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.total td{font-weight:600;background:var(--accent-soft)}
+tr.zero td{color:var(--muted)}
+td input{width:76px;text-align:right;font-family:var(--mono);padding:3px 6px}
+td input.wide{width:180px;text-align:left;font-family:var(--font)}
+.chip{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:500}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}.chip.warn{background:var(--warn-soft);color:var(--warn)}.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.diff{color:var(--warn);font-weight:600}
+button.b{font:inherit;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:6px;padding:7px 13px;cursor:pointer}
+button.b:hover{border-color:var(--accent)}
+button.b.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+button.b.sm{padding:3px 9px;font-size:13px}
+button.b.ghost{border-color:transparent;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:9px 12px;font-size:13.5px;margin:10px 0}
+.note.ok{background:var(--ok-soft);color:var(--ok)}.note.bad{background:var(--bad-soft);color:var(--bad)}
+.var{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface);min-width:0}
+.vars{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+@media (max-width:420px){.vars{grid-template-columns:minmax(0,1fr)}}
+.var table td,.var table th{padding:4px 6px}
+.muted{color:var(--muted)}.mono{font-family:var(--mono)}
+.foot{color:var(--muted);font-size:12.5px;padding-block:0 28px}
+.mt{margin-top:16px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand"><span class="mark">E</span><div><b>Échantillonnage</b><small>ENSETP · plan de sondage stratifié proportionnel</small></div></div>
+    <div class="top-tools">
+      <select id="preset" aria-label="Projet"></select>
+    </div>
+  </div>
+  <div class="wrap summary" id="summary"></div>
+  <nav class="wrap tabs" id="tabs" role="tablist"></nav>
+</header>
+<main class="wrap" id="panel"></main>
+<footer class="wrap foot">Formules : Cochran avec correction pour population finie, allocation proportionnelle par plus forts restes, tirage aléatoire simple sans remise par strate, estimateur stratifié. Calculs faits dans votre navigateur ; aucune donnée n'est envoyée.</footer>
+<script>/* Moteur de calcul d'échantillonnage — ENSETP
+ * Reprend fidèlement les formules du document « Travaux d'échantillonnage » (ENSETP 2025-2026) :
+ *   n0 = z²·p·q / e²            n = n0 / [1 + (n0 − 1)/N]
+ *   Ph = ΠP(modalités)          Nh = N·Ph          nh = Nh·(n/N)   (arrondi : plus forts restes)
+ *   Pst = Σ (Nh/N)·p̂h          V(Pst) = Σ (Nh/N)²·[(Nh−nh)/(Nh−1)]·[p̂h·q̂h/nh]
+ * Fonctionne dans le navigateur (window.Engine) et sous Node (module.exports).
+ */
+(function (root) {
+  'use strict';
+
+  /* ---------- Niveau de confiance -> z ---------- */
+  const Z_TABLE = { 80: 1.2816, 85: 1.4395, 90: 1.645, 95: 1.96, 98: 2.3263, 99: 2.576, 99.5: 2.807, 99.9: 3.291 };
+
+  function zFromConfidence(conf) {
+    if (Z_TABLE[conf] !== undefined) return Z_TABLE[conf];
+    // inverse de la loi normale (Acklam) pour un niveau de confiance quelconque
+    const pr = 1 - (1 - conf / 100) / 2;
+    const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+    const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
+    const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+    const d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
+    const pl = 0.02425;
+    let q, r;
+    if (pr < pl) { q = Math.sqrt(-2 * Math.log(pr)); return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+    if (pr > 1 - pl) { q = Math.sqrt(-2 * Math.log(1 - pr)); return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+    q = pr - 0.5; r = q * q;
+    return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+  }
+
+  /* ---------- Étape 4 : taille de l'échantillon (Cochran + population finie) ---------- */
+  function sampleSize({ N, z, p, e }) {
+    const q = 1 - p;
+    const n0 = (z * z * p * q) / (e * e);
+    const finite = N && isFinite(N) && N > 0;
+    const nRaw = finite ? n0 / (1 + (n0 - 1) / N) : n0;
+    let n = Math.ceil(nRaw - 1e-9);
+    if (finite && n > N) n = N;
+    return { z, p, q, e, n0, n0Ceil: Math.ceil(n0 - 1e-9), correction: finite ? 1 + (n0 - 1) / N : 1, nRaw, n, f: finite ? n / N : null };
+  }
+
+  /* ---------- Arrondi : plus forts restes (Hamilton) ---------- */
+  function hamilton(values, total, caps) {
+    const out = values.map(v => Math.floor(v + 1e-9));
+    let rem = total - out.reduce((a, b) => a + b, 0);
+    const order = values.map((v, i) => i).sort((i, j) => (values[j] - out[j]) - (values[i] - out[i]) || values[j] - values[i] || i - j);
+    let guard = 0;
+    while (rem > 0 && guard++ < 1e6) {
+      let moved = false;
+      for (const i of order) {
+        if (rem <= 0) break;
+        if (caps && out[i] >= caps[i]) continue;
+        out[i]++; rem--; moved = true;
+      }
+      if (!moved) break;
+    }
+    return out;
+  }
+
+  /* ---------- Variables / strates ---------- */
+  // vars = [{name, levels:[{label, count}]}]   (count = effectif dans la population)
+  function marginalTable(variable, N, n) {
+    const tot = variable.levels.reduce((a, l) => a + l.count, 0) || 1;
+    const theo = variable.levels.map(l => l.count / tot * n);
+    const kept = hamilton(theo, n, variable.levels.map(l => l.count));
+    return variable.levels.map((l, i) => ({ label: l.label, N: l.count, part: l.count / tot, theo: theo[i], kept: kept[i] }));
+  }
+
+  // Strates par indépendance proportionnelle : Ph = ΠP(modalités)
+  function strataFromIndependence(vars, N) {
+    let strata = [{ levels: [], part: 1 }];
+    for (const v of vars) {
+      const tot = v.levels.reduce((a, l) => a + l.count, 0) || 1;
+      const next = [];
+      for (const s of strata) for (const l of v.levels) next.push({ levels: s.levels.concat(l.label), part: s.part * l.count / tot });
+      strata = next;
+    }
+    return strata.map((s, i) => ({ id: 'S' + String(i + 1).padStart(2, '0'), levels: s.levels, part: s.part, N: s.part * N }));
+  }
+
+  // Strates à partir d'effectifs réels (import) : rows = [{levels:[...], N}]
+  function strataFromCounts(rows) {
+    const tot = rows.reduce((a, r) => a + r.N, 0) || 1;
+    return rows.map((r, i) => ({ id: r.id || 'S' + String(i + 1).padStart(2, '0'), levels: r.levels, N: r.N, part: r.N / tot }));
+  }
+
+  /* Allocation proportionnelle :
+   *  mode 'hamilton'  : plus forts restes directement sur les strates
+   *  mode 'marges'    : plus forts restes + correction pour que chaque variable respecte
+   *                     son arrondi marginal (esprit du document : « préserver les sous-totaux marginaux »)
+   */
+  function allocate(strata, vars, n, mode) {
+    const Ntot = strata.reduce((a, s) => a + s.N, 0);
+    const theo = strata.map(s => s.N * n / Ntot);
+    const caps = strata.map(s => Math.max(0, Math.ceil(s.N - 1e-6)));
+    const capsOk = caps.some((c, i) => c < theo[i]) ? caps : null; // plafond Nh uniquement si Nh entiers
+    let kept = hamilton(theo, n, capsOk);
+    let balanced = null;
+
+    if (mode === 'marges') {
+      // cibles marginales (Hamilton par variable)
+      const targets = vars.map((v, vi) => {
+        const tot = v.levels.map((l, li) => strata.reduce((a, s) => a + (s.levels[vi] === l.label ? s.N : 0), 0));
+        const T = tot.reduce((a, b) => a + b, 0) || 1;
+        const th = tot.map(x => x / T * n);
+        return hamilton(th, n);
+      });
+      const lvIdx = strata.map(s => s.levels.map((lab, vi) => vars[vi].levels.findIndex(l => l.label === lab)));
+      const cur = vars.map((v, vi) => v.levels.map((_, li) => kept.reduce((a, k, h) => a + (lvIdx[h][vi] === li ? k : 0), 0)));
+      const dev = () => vars.reduce((a, v, vi) => a + cur[vi].reduce((b, c, li) => b + Math.abs(c - targets[vi][li]), 0), 0);
+      const apply = (h, d) => { kept[h] += d; lvIdx[h].forEach((li, vi) => { cur[vi][li] += d; }); };
+      let guard = 0;
+      while (dev() > 0 && guard++ < 5000) {
+        // meilleure paire (donneur h1, receveur h2) : réduit l'écart marginal, puis l'écart aux valeurs théoriques
+        let best = null, bestScore = Infinity;
+        const d0 = dev();
+        for (let a = 0; a < kept.length; a++) {
+          if (kept[a] <= 0) continue;
+          for (let b = 0; b < kept.length; b++) {
+            if (a === b || (capsOk && kept[b] >= caps[b])) continue;
+            apply(a, -1); apply(b, +1);
+            const d1 = dev();
+            apply(a, +1); apply(b, -1);
+            if (d1 < d0) {
+              const cost = ((kept[a] - 1 - theo[a]) ** 2 + (kept[b] + 1 - theo[b]) ** 2) - ((kept[a] - theo[a]) ** 2 + (kept[b] - theo[b]) ** 2);
+              const score = d1 * 1000 + cost;
+              if (score < bestScore) { bestScore = score; best = [a, b]; }
+            }
+          }
+        }
+        if (!best) break;
+        apply(best[0], -1); apply(best[1], +1);
+      }
+      balanced = dev() === 0;
+    }
+    return { theo, kept, balanced };
+  }
+
+  /* ---------- Contrôles ---------- */
+  function sumMarginals(strata, vars, kept) {
+    return vars.map((v, vi) => v.levels.map(l => {
+      let Nh = 0, nh = 0;
+      strata.forEach((s, h) => { if (s.levels[vi] === l.label) { Nh += s.N; nh += kept[h]; } });
+      return { label: l.label, N: Nh, n: nh };
+    }));
+  }
+
+  /* ---------- Étape 6 : tirage aléatoire simple sans remise par strate ---------- */
+  function hashSeed(str) {
+    let h = 1779033703 ^ String(str).length;
+    for (let i = 0; i < String(str).length; i++) { h = Math.imul(h ^ String(str).charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+    h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return (h ^ (h >>> 16)) >>> 0;
+  }
+  function rng(seed) { // mulberry32
+    let a = hashSeed(seed);
+    return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  function drawSample(strata, kept, reserve, records, vars, seed) {
+    // records : [{...champs, __levels:[...]}] ; renvoie titulaires + réserve par strate
+    const R = rng(seed);
+    const key = lv => lv.join('\u0001');
+    const groups = new Map();
+    records.forEach((r, i) => { const k = key(r.__levels); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); });
+    const titulaires = [], suppleants = [], missing = [];
+    strata.forEach((s, h) => {
+      const idx = (groups.get(key(s.levels)) || []).slice();
+      const need = kept[h], extra = Math.min(reserve, Math.max(0, idx.length - need));
+      if (idx.length < need) missing.push({ id: s.id, need, have: idx.length });
+      const take = Math.min(need + extra, idx.length);
+      for (let i = 0; i < take; i++) { const j = i + Math.floor(R() * (idx.length - i)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+      idx.slice(0, Math.min(need, take)).forEach((ri, rank) => titulaires.push({ strate: s.id, rang: rank + 1, rec: ri }));
+      idx.slice(need, take).forEach((ri, rank) => suppleants.push({ strate: s.id, rang: rank + 1, rec: ri }));
+    });
+    return { titulaires, suppleants, missing };
+  }
+
+  /* ---------- Étape 7 : estimateur stratifié ---------- */
+  function stratifiedEstimate(rows, z) {
+    // rows : [{Nh, nh, p}]  (p en proportion 0..1). Strates avec nh=0 ou p manquant : écartées (poids renormalisés)
+    const used = rows.filter(r => r.nh > 0 && r.p !== null && !isNaN(r.p));
+    const Nu = used.reduce((a, r) => a + r.Nh, 0);
+    if (!used.length) return null;
+    let P = 0, V = 0;
+    for (const r of used) {
+      const w = r.Nh / Nu, q = 1 - r.p;
+      P += w * r.p;
+      const fpc = r.Nh > 1 ? (r.Nh - r.nh) / (r.Nh - 1) : 0;
+      V += w * w * fpc * (r.p * q) / r.nh;
+    }
+    const se = Math.sqrt(V);
+    return { P, V, se, low: Math.max(0, P - z * se), high: Math.min(1, P + z * se), z, used: used.length, dropped: rows.length - used.length };
+  }
+
+  const Engine = { Z_TABLE, zFromConfidence, sampleSize, hamilton, marginalTable, strataFromIndependence, strataFromCounts, allocate, sumMarginals, drawSample, stratifiedEstimate, rng };
+  if (typeof module !== 'undefined' && module.exports) module.exports = Engine; else root.Engine = Engine;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* Lecture/écriture CSV et XLSX sans dépendance externe */
+(function (root) {
+  'use strict';
+  const enc = new TextEncoder();
+
+  /* ---------- CSV ---------- */
+  function parseCSV(text) {
+    text = text.replace(/^﻿/, '');
+    const first = text.split(/\r?\n/)[0] || '';
+    const delim = [';', '\t', ','].map(d => [d, first.split(d).length]).sort((a, b) => b[1] - a[1])[0][0];
+    const rows = []; let row = [], cur = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true;
+      else if (c === delim) { row.push(cur); cur = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+      else cur += c;
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+    return rows.filter(r => r.some(x => String(x).trim() !== ''));
+  }
+  function toCSV(rows) {
+    const esc = v => { v = v === null || v === undefined ? '' : String(v); return /[;"\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    return '﻿' + rows.map(r => r.map(esc).join(';')).join('\r\n');
+  }
+
+  /* ---------- ZIP (stockage sans compression) ---------- */
+  const crcTable = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(buf) { let c = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(files) { // files: [{name, data:Uint8Array}]
+    const parts = [], central = []; let offset = 0;
+    for (const f of files) {
+      const name = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, 0, true); lh.setUint16(12, 0x21, true); lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true);
+      lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+      parts.push(new Uint8Array(lh.buffer), name, f.data);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+      ch.setUint16(12, 0, true); ch.setUint16(14, 0x21, true); ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true);
+      ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+      central.push(new Uint8Array(ch.buffer), name);
+      offset += 30 + name.length + size;
+    }
+    const cdSize = central.reduce((a, b) => a + b.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+
+  /* ---------- XLSX : écriture ---------- */
+  const xe = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  const colName = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  // sheets: [{name, rows:[[...]], bold:[rowIndexes], widths:[...]}]  valeur {v, fmt:'pct'|'dec'} possible
+  function buildXLSX(sheets) {
+    const files = [];
+    const add = (name, str) => files.push({ name, data: enc.encode(str) });
+    add('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>');
+    add('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+    add('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map((s, i) => `<sheet name="${xe(s.name.slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets></workbook>');
+    add('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') + `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+    add('xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.00%"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3EFEA"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>');
+    sheets.forEach((s, si) => {
+      const bold = new Set(s.bold || [0]);
+      let xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+      if (s.widths) xml += '<cols>' + s.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols>';
+      xml += '<sheetData>';
+      s.rows.forEach((r, ri) => {
+        xml += `<row r="${ri + 1}">`;
+        r.forEach((cell, ci) => {
+          if (cell === null || cell === undefined || cell === '') return;
+          const ref = colName(ci) + (ri + 1);
+          let v = cell, st = bold.has(ri) ? 1 : 0;
+          if (typeof cell === 'object') { v = cell.v; st = cell.fmt === 'pct' ? 3 : cell.fmt === 'dec' ? 2 : st; }
+          if (typeof v === 'number' && isFinite(v)) xml += `<c r="${ref}" s="${st}"><v>${v}</v></c>`;
+          else xml += `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+        });
+        xml += '</row>';
+      });
+      xml += '</sheetData></worksheet>';
+      add(`xl/worksheets/sheet${si + 1}.xml`, xml);
+    });
+    return zip(files);
+  }
+
+  /* ---------- XLSX : lecture (première feuille) ---------- */
+  async function inflateRaw(data) {
+    const ds = new DecompressionStream('deflate-raw');
+    const stream = new Blob([data]).stream().pipeThrough(ds);
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  async function readXLSX(arrayBuffer) {
+    const u8 = new Uint8Array(arrayBuffer), dv = new DataView(arrayBuffer);
+    let eocd = -1;
+    for (let i = u8.length - 22; i >= 0; i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error('Fichier XLSX invalide');
+    const count = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+    const entries = {};
+    for (let i = 0; i < count; i++) {
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+      const nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nlen));
+      entries[name] = { method, csize, lho };
+      p += 46 + nlen + elen + clen;
+    }
+    const get = async name => {
+      const e = entries[name]; if (!e) return null;
+      const nlen = dv.getUint16(e.lho + 26, true), elen = dv.getUint16(e.lho + 28, true);
+      const start = e.lho + 30 + nlen + elen, raw = u8.subarray(start, start + e.csize);
+      const out = e.method === 0 ? raw : await inflateRaw(raw);
+      return new TextDecoder().decode(out);
+    };
+    const dom = s => new DOMParser().parseFromString(s, 'application/xml');
+    const shared = [];
+    const ss = await get('xl/sharedStrings.xml');
+    if (ss) dom(ss).querySelectorAll('si').forEach(si => shared.push([...si.querySelectorAll('t')].map(t => t.textContent).join('')));
+    let sheetName = Object.keys(entries).filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]))[0];
+    if (!sheetName) throw new Error('Aucune feuille trouvée');
+    const doc = dom(await get(sheetName)), rows = [];
+    doc.querySelectorAll('row').forEach(r => {
+      const row = [];
+      r.querySelectorAll('c').forEach(c => {
+        const ref = c.getAttribute('r') || '', letters = ref.replace(/\d+/g, '');
+        let ci = 0; for (const ch of letters) ci = ci * 26 + ch.charCodeAt(0) - 64; ci--;
+        const t = c.getAttribute('t'); let val = '';
+        if (t === 's') val = shared[parseInt(c.querySelector('v')?.textContent || '0', 10)] || '';
+        else if (t === 'inlineStr') val = [...c.querySelectorAll('t')].map(x => x.textContent).join('');
+        else val = c.querySelector('v')?.textContent ?? '';
+        row[ci] = val;
+      });
+      for (let i = 0; i < row.length; i++) if (row[i] === undefined) row[i] = '';
+      rows.push(row);
+    });
+    return rows.filter(r => r.some(x => String(x).trim() !== ''));
+  }
+
+  async function readTableFile(file) {
+    if (/\.xlsx$/i.test(file.name)) return readXLSX(await file.arrayBuffer());
+    return parseCSV(await file.text());
+  }
+  function download(blobOrText, filename, type) {
+    const blob = blobOrText instanceof Blob ? blobOrText : new Blob([blobOrText], { type: type || 'text/plain;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  root.IO = { parseCSV, toCSV, buildXLSX, readXLSX, readTableFile, download };
+  if (typeof module !== 'undefined') module.exports = root.IO;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>window.PRESETS=[{"id":"projet1","name":"Projet 1 — ENSETP 2025-2026 (élèves-professeurs)","N":480,"conf":95,"p":50,"e":5,"vars":[{"name":"Sexe","levels":[{"label":"Homme","count":338},{"label":"Femme","count":142}]},{"name":"Diplôme","levels":[{"label":"CAEMTP","count":108},{"label":"CAESTP","count":184},{"label":"Autres","count":188}]},{"name":"Département","levels":[{"label":"TI","count":265},{"label":"TEG","count":90},{"label":"EF","count":71},{"label":"IS","count":13},{"label":"PC","count":41}]},{"name":"Statut","levels":[{"label":"Etudiant","count":445},{"label":"Professionnel","count":35}]}],"strata":[{"id":"S01","levels":["Homme","CAEMTP","TI","Etudiant"],"N":32.73,"doc":15},{"id":"S02","levels":["Femme","CAEMTP","TI","Etudiant"],"N":20.57,"doc":9},{"id":"S03","levels":["Homme","CAEMTP","TI","Professionnel"],"N":2.96,"doc":1},{"id":"S04","levels":["Femme","CAEMTP","TI","Professionnel"],"N":1.07,"doc":1},{"id":"S05","levels":["Homme","CAEMTP","EF","Etudiant"],"N":4.88,"doc":2},{"id":"S06","levels":["Femme","CAEMTP","EF","Etudiant"],"N":13.18,"doc":6},{"id":"S07","levels":["Homme","CAEMTP","EF","Professionnel"],"N":0.44,"doc":0},{"id":"S08","levels":["Femme","CAEMTP","EF","Professionnel"],"N":0.68,"doc":0},{"id":"S09","levels":["Homme","CAEMTP","TEG","Etudiant"],"N":11.23,"doc":5},{"id":"S10","levels":["Femme","CAEMTP","TEG","Etudiant"],"N":6.75,"doc":3},{"id":"S11","levels":["Homme","CAEMTP","TEG","Professionnel"],"N":1.01,"doc":1},{"id":"S12","levels":["Femme","CAEMTP","TEG","Professionnel"],"N":0.35,"doc":0},{"id":"S13","levels":["Homme","CAEMTP","IS","Etudiant"],"N":1.63,"doc":1},{"id":"S14","levels":["Femme","CAEMTP","IS","Etudiant"],"N":0.96,"doc":0},{"id":"S15","levels":["Homme","CAEMTP","IS","Professionnel"],"N":0.15,"doc":0},{"id":"S16","levels":["Femme","CAEMTP","IS","Professionnel"],"N":0.05,"doc":0},{"id":"S17","levels":["Homme","CAEMTP","PC","Etudiant"],"N":4.56,"doc":2},{"id":"S18","levels":["Femme","CAEMTP","PC","Etudiant"],"N":4.18,"doc":2},{"id":"S19","levels":["Homme","CAEMTP","PC","Professionnel"],"N":0.41,"doc":0},{"id":"S20","levels":["Femme","CAEMTP","PC","Professionnel"],"N":0.22,"doc":0},{"id":"S21","levels":["Homme","CAESTP","TI","Etudiant"],"N":77.45,"doc":35},{"id":"S22","levels":["Femme","CAESTP","TI","Etudiant"],"N":18,"doc":8},{"id":"S23","levels":["Homme","CAESTP","TI","Professionnel"],"N":7,"doc":3},{"id":"S24","levels":["Femme","CAESTP","TI","Professionnel"],"N":0.93,"doc":0},{"id":"S25","levels":["Homme","CAESTP","EF","Etudiant"],"N":11.56,"doc":5},{"id":"S26","levels":["Femme","CAESTP","EF","Etudiant"],"N":11.53,"doc":5},{"id":"S27","levels":["Homme","CAESTP","EF","Professionnel"],"N":1.04,"doc":1},{"id":"S28","levels":["Femme","CAESTP","EF","Professionnel"],"N":0.6,"doc":0},{"id":"S29","levels":["Homme","CAESTP","TEG","Etudiant"],"N":26.59,"doc":12},{"id":"S30","levels":["Femme","CAESTP","TEG","Etudiant"],"N":5.9,"doc":3},{"id":"S31","levels":["Homme","CAESTP","TEG","Professionnel"],"N":2.4,"doc":1},{"id":"S32","levels":["Femme","CAESTP","TEG","Professionnel"],"N":0.31,"doc":0},{"id":"S33","levels":["Homme","CAESTP","IS","Etudiant"],"N":3.85,"doc":2},{"id":"S34","levels":["Femme","CAESTP","IS","Etudiant"],"N":0.84,"doc":1},{"id":"S35","levels":["Homme","CAESTP","IS","Professionnel"],"N":0.35,"doc":0},{"id":"S36","levels":["Femme","CAESTP","IS","Professionnel"],"N":0.04,"doc":0},{"id":"S37","levels":["Homme","CAESTP","PC","Etudiant"],"N":10.79,"doc":4},{"id":"S38","levels":["Femme","CAESTP","PC","Etudiant"],"N":3.66,"doc":2},{"id":"S39","levels":["Homme","CAESTP","PC","Professionnel"],"N":0.97,"doc":0},{"id":"S40","levels":["Femme","CAESTP","PC","Professionnel"],"N":0.19,"doc":0},{"id":"S41","levels":["Homme","Autres","TI","Etudiant"],"N":74.18,"doc":33},{"id":"S42","levels":["Femme","Autres","TI","Etudiant"],"N":22.28,"doc":10},{"id":"S43","levels":["Homme","Autres","TI","Professionnel"],"N":6.7,"doc":3},{"id":"S44","levels":["Femme","Autres","TI","Professionnel"],"N":1.16,"doc":0},{"id":"S45","levels":["Homme","Autres","EF","Etudiant"],"N":11.07,"doc":5},{"id":"S46","levels":["Femme","Autres","EF","Etudiant"],"N":14.27,"doc":6},{"id":"S47","levels":["Homme","Autres","EF","Professionnel"],"N":1,"doc":1},{"id":"S48","levels":["Femme","Autres","EF","Professionnel"],"N":0.74,"doc":1},{"id":"S49","levels":["Homme","Autres","TEG","Etudiant"],"N":25.47,"doc":11},{"id":"S50","levels":["Femme","Autres","TEG","Etudiant"],"N":7.31,"doc":3},{"id":"S51","levels":["Homme","Autres","TEG","Professionnel"],"N":2.3,"doc":1},{"id":"S52","levels":["Femme","Autres","TEG","Professionnel"],"N":0.38,"doc":0},{"id":"S53","levels":["Homme","Autres","IS","Etudiant"],"N":3.69,"doc":1},{"id":"S54","levels":["Femme","Autres","IS","Etudiant"],"N":1.04,"doc":1},{"id":"S55","levels":["Homme","Autres","IS","Professionnel"],"N":0.33,"doc":0},{"id":"S56","levels":["Femme","Autres","IS","Professionnel"],"N":0.05,"doc":0},{"id":"S57","levels":["Homme","Autres","PC","Etudiant"],"N":10.33,"doc":5},{"id":"S58","levels":["Femme","Autres","PC","Etudiant"],"N":4.53,"doc":2},{"id":"S59","levels":["Homme","Autres","PC","Professionnel"],"N":0.93,"doc":1},{"id":"S60","levels":["Femme","Autres","PC","Professionnel"],"N":0.23,"doc":0}]}];</script>
+<script>(function () {
+  'use strict';
+  const E = window.Engine, IO = window.IO;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmt = (x, d = 2) => Number.isFinite(x) ? x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
+  const pct = (x, d = 2) => Number.isFinite(x) ? fmt(x * 100, d) + ' %' : '—';
+  const parseNum = v => { const x = parseFloat(String(v).replace(/\s| /g, '').replace('%', '').replace(',', '.')); return Number.isFinite(x) ? x : null; };
+  const MAX_STRATA = 5000, MAX_BALANCE = 250;
+
+  /* ---------- État ---------- */
+  function blank() {
+    return {
+      name: 'Nouveau projet', N: 1000, conf: 95, zc: null, p: 50, e: 5, nFixed: null,
+      vars: [{ name: 'Sexe', levels: [{ label: 'Homme', count: 500 }, { label: 'Femme', count: 500 }] }],
+      mode: 'indep', imported: null, alloc: 'hamilton', manual: {}, reference: null,
+      seed: 'ENSETP-' + new Date().getFullYear(), reserve: 2, est: {}, presetId: 'new'
+    };
+  }
+  function fromPreset(P) {
+    return Object.assign(blank(), {
+      name: P.name, N: P.N, conf: P.conf, p: P.p, e: P.e, presetId: P.id,
+      vars: JSON.parse(JSON.stringify(P.vars)), mode: 'import',
+      imported: P.strata.map(r => ({ id: r.id, levels: r.levels, N: r.N })),
+      reference: Object.fromEntries(P.strata.map(r => [r.id, r.doc])), alloc: 'hamilton', seed: 'ENSETP-2025-2026'
+    });
+  }
+  let S = blank(), tab = 'params';
+  let T = { reg: null, map: {}, draw: null, msg: '' };
+  const KEY = 'ensetp-echantillonnage-v1';
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function load() { try { const j = localStorage.getItem(KEY); if (j) S = Object.assign(blank(), JSON.parse(j)); else S = fromPreset(window.PRESETS[0]); } catch (e) { S = fromPreset(window.PRESETS[0]); } }
+
+  /* ---------- Calcul ---------- */
+  function compute() {
+    const z = S.zc || E.zFromConfidence(S.conf);
+    const size = E.sampleSize({ N: S.N, z, p: S.p / 100, e: S.e / 100 });
+    const n = S.nFixed ? Math.min(Math.round(S.nFixed), Math.round(S.N)) : size.n;
+    const nStrata = S.mode === 'import' && S.imported ? S.imported.length : S.vars.reduce((a, v) => a * Math.max(1, v.levels.length), 1);
+    const C = { z, size, n, nStrata, tooMany: nStrata > MAX_STRATA, issues: [] };
+    if (C.tooMany) return C;
+    C.strata = S.mode === 'import' && S.imported ? E.strataFromCounts(S.imported) : E.strataFromIndependence(S.vars, S.N);
+    const useMarges = S.alloc === 'marges' && C.strata.length <= MAX_BALANCE;
+    if (S.alloc === 'marges' && !useMarges) C.issues.push('Plus de ' + MAX_BALANCE + ' strates : allocation par plus forts restes simple utilisée.');
+    C.al = E.allocate(C.strata, S.vars, n, useMarges ? 'marges' : 'hamilton');
+    C.kept = C.strata.map((s, i) => S.manual[s.id] != null ? S.manual[s.id] : C.al.kept[i]);
+    C.manualCount = C.strata.filter(s => S.manual[s.id] != null).length;
+    C.keptTotal = C.kept.reduce((a, b) => a + b, 0);
+    C.Ntot = C.strata.reduce((a, s) => a + s.N, 0);
+    C.marg = S.vars.map(v => E.marginalTable(v, C.Ntot, n));
+    C.cross = E.sumMarginals(C.strata, S.vars, C.kept);
+    C.varSums = S.vars.map(v => v.levels.reduce((a, l) => a + l.count, 0));
+    return C;
+  }
+
+  /* ---------- Rendu ---------- */
+  const TABS = [['params', '1 · Taille de l\'échantillon'], ['pop', '2 · Population'], ['strata', '3 · Strates et allocation'], ['draw', '4 · Tirage'], ['est', '5 · Estimation'], ['export', '6 · Export']];
+  let C = null;
+
+  function render() {
+    const a = document.activeElement, id = a && a.id, ss = a && a.selectionStart;
+    C = compute();
+    $('#preset').innerHTML = window.PRESETS.map(p => `<option value="${p.id}" ${S.presetId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('') + `<option value="new" ${S.presetId === 'new' ? 'selected' : ''}>Nouveau projet vide</option>`;
+    $('#summary').innerHTML = C.tooMany ? '' :
+      `<div class="stat"><span>N</span><b>${fmt(Math.round(C.Ntot ?? S.N), 0)}</b></div><div class="stat"><span>n</span><b>${fmt(C.n, 0)}</b></div><div class="stat"><span>f = n/N</span><b>${pct(C.n / (C.Ntot || S.N))}</b></div><div class="stat"><span>Strates</span><b>${C.nStrata}</b></div><div class="stat"><span>z</span><b>${fmt(C.z, 3)}</b></div>`;
+    $('#tabs').innerHTML = TABS.map(([k, l]) => `<button role="tab" data-act="tab" data-k="${k}" aria-selected="${tab === k}">${l}</button>`).join('');
+    $('#panel').innerHTML = ({ params: rParams, pop: rPop, strata: rStrata, draw: rDraw, est: rEst, export: rExport }[tab])();
+    if (id) { const el = document.getElementById(id); if (el) { el.focus(); try { if (ss != null) el.setSelectionRange(ss, ss); } catch (e) {} } }
+    save();
+  }
+
+  function rParams() {
+    const s = C.size, N = S.N;
+    const confs = [90, 95, 98, 99];
+    return `<h2>Taille de l'échantillon</h2>
+<p class="lead">Formule de Cochran avec correction pour population finie : n₀ = z²·p·q / e², puis n = n₀ / [1 + (n₀ − 1) / N].</p>
+<div class="grid2"><div class="card">
+ <h3>Paramètres</h3>
+ <div class="fields">
+  <label class="f">Nom du projet<input type="text" id="f-name" data-f="name" value="${esc(S.name)}"></label>
+  <label class="f">Population N<input type="text" inputmode="decimal" id="f-N" data-f="N" value="${S.N}"></label>
+  <label class="f">Niveau de confiance<select id="f-conf" data-f="conf">${confs.map(c => `<option value="${c}" ${!S.zc && S.conf === c ? 'selected' : ''}>${c} %  (z = ${E.Z_TABLE[c]})</option>`).join('')}<option value="custom" ${S.zc ? 'selected' : ''}>Autre (saisir z)</option></select></label>
+  ${S.zc ? `<label class="f">Valeur de z<input type="text" inputmode="decimal" id="f-zc" data-f="zc" value="${S.zc}"></label>` : ''}
+  <label class="f">Proportion attendue p (%)<input type="text" inputmode="decimal" id="f-p" data-f="p" value="${S.p}"><small>50 % = cas le plus défavorable</small></label>
+  <label class="f">Marge d'erreur e (%)<input type="text" inputmode="decimal" id="f-e" data-f="e" value="${S.e}"></label>
+  <label class="f">Taille imposée (facultatif)<input type="text" inputmode="numeric" id="f-nFixed" data-f="nFixed" value="${S.nFixed ?? ''}" placeholder="vide = calcul"><small>Ex. 240 pour un taux de 50 %</small></label>
+ </div></div>
+ <div class="card">
+  <h3>Calcul détaillé</h3>
+  <div class="calc">
+   n₀ = (${fmt(s.z, 4).replace(/0+$/, '').replace(/,$/, '')}² × ${fmt(s.p, 2)} × ${fmt(s.q, 2)}) / ${fmt(s.e, 2)}² = <span class="res">${fmt(s.n0)}</span> → ${fmt(s.n0Ceil, 0)}<br>
+   n = ${fmt(s.n0)} / [1 + (${fmt(s.n0)} − 1) / ${fmt(N, 0)}] = ${fmt(s.n0)} / ${fmt(s.correction, 5)} = <span class="res">${fmt(s.nRaw)}</span><br>
+   Arrondi à l'entier supérieur : <span class="res">n = ${fmt(s.n, 0)}</span>${S.nFixed ? `<br>Taille imposée retenue : <span class="res">n = ${fmt(C.n, 0)}</span>` : ''}<br>
+   f = n / N = ${fmt(C.n, 0)} / ${fmt(N, 0)} = <span class="res">${fmt(C.n / N, 5)}</span> (${pct(C.n / N)})<br>
+   Pas de sondage 1/f = ${fmt(N / C.n, 3)}
+  </div>
+  <div class="big mt">n = ${fmt(C.n, 0)}</div>
+  ${s.n >= N ? '<div class="note">L\'échantillon couvre toute la population : un recensement est préférable.</div>' : ''}
+ </div></div>`;
+  }
+
+  function rPop() {
+    const imp = S.mode === 'import';
+    return `<h2>Population et variables de stratification</h2>
+<p class="lead">Définissez autant de variables et de modalités que nécessaire. Saisissez l'effectif ou la part (%) : l'autre valeur se calcule avec N = ${fmt(S.N, 0)}.</p>
+${imp ? `<div class="note">Les effectifs viennent d'un fichier de strates (${S.imported.length} lignes). Ils ne sont plus modifiables ici. <button class="b sm" data-act="to-indep">Revenir à la saisie manuelle</button></div>` : ''}
+<div class="vars">${S.vars.map((v, vi) => {
+      const sum = C.varSums ? C.varSums[vi] : 0, ok = Math.abs(sum - S.N) < 0.5;
+      return `<div class="var"><div class="row" style="justify-content:space-between;margin-bottom:8px"><input type="text" id="vn-${vi}" class="wide" style="font-weight:600" data-f="vname" data-vi="${vi}" value="${esc(v.name)}" ${imp ? 'disabled' : ''}>${imp ? '' : `<button class="b sm ghost" data-act="delvar" data-vi="${vi}" title="Supprimer la variable">Supprimer</button>`}</div>
+<table><thead><tr><th>Modalité</th><th class="n">Effectif</th><th class="n">Part %</th>${imp ? '' : '<th></th>'}</tr></thead><tbody>${v.levels.map((l, li) => `<tr><td><input type="text" class="wide" style="width:130px" id="ll-${vi}-${li}" data-f="llabel" data-vi="${vi}" data-li="${li}" value="${esc(l.label)}" ${imp ? 'disabled' : ''}></td>
+<td class="n"><input type="text" inputmode="decimal" id="lc-${vi}-${li}" data-f="lcount" data-vi="${vi}" data-li="${li}" value="${l.count}" ${imp ? 'disabled' : ''}></td>
+<td class="n"><input type="text" inputmode="decimal" id="lp-${vi}-${li}" data-f="lpct" data-vi="${vi}" data-li="${li}" value="${fmt(l.count / (S.N || 1) * 100).replace(/\s| /g, '').replace(',', '.')}" ${imp ? 'disabled' : ''}></td>
+${imp ? '' : `<td><button class="b sm ghost" data-act="dellevel" data-vi="${vi}" data-li="${li}" aria-label="Supprimer la modalité">×</button></td>`}</tr>`).join('')}
+<tr class="total"><td>Total</td><td class="n">${fmt(sum, sum % 1 ? 2 : 0)}</td><td class="n">${fmt(sum / (S.N || 1) * 100)}</td>${imp ? '' : '<td></td>'}</tr></tbody></table>
+<div class="row mt"><span class="chip ${ok ? 'ok' : 'bad'}">${ok ? 'Total = N' : 'Total ≠ N (' + fmt(sum - S.N) + ')'}</span>${imp ? '' : `<button class="b sm" data-act="addlevel" data-vi="${vi}">+ Modalité</button>`}</div></div>`;
+    }).join('')}</div>
+${imp ? '' : `<div class="row mt"><button class="b" data-act="addvar">+ Ajouter une variable</button><span class="muted">Strates théoriques : ${C.nStrata}${C.tooMany ? ' (trop nombreuses, maximum ' + MAX_STRATA + ')' : ''}</span></div>`}
+<div class="card mt"><h3>Importer des effectifs réels par strate (facultatif)</h3>
+<p class="muted" style="margin-top:0">Par défaut, la part d'une strate est le produit des parts de ses modalités (indépendance). Si vous disposez des effectifs réels du registre, importez un fichier CSV ou XLSX : une colonne par variable, plus une colonne « Effectif » (ou « N »). Les variables et leurs modalités sont déduites du fichier.</p>
+<div class="row"><input type="file" id="file-strata" accept=".csv,.xlsx,.txt"><button class="b sm" data-act="tpl-strata">Télécharger un modèle CSV</button></div>${T.msg ? `<div class="note ${T.msgOk ? 'ok' : ''}">${esc(T.msg)}</div>` : ''}</div>`;
+  }
+
+  function rStrata() {
+    if (C.tooMany) return '<div class="note bad">Trop de strates. Réduisez le nombre de variables ou de modalités.</div>';
+    const ref = S.reference, V = S.vars;
+    let diffs = 0;
+    const rows = C.strata.map((s, i) => {
+      const k = C.kept[i], r = ref ? ref[s.id] : null, d = r != null && r !== k; if (d) diffs++;
+      return `<tr class="${k === 0 ? 'zero' : ''}"><td>${s.id}</td>${s.levels.map(l => `<td>${esc(l)}</td>`).join('')}<td class="n">${fmt(s.part * 100, 3)}</td><td class="n">${fmt(s.N)}</td><td class="n">${fmt(C.al.theo[i])}</td><td class="n"><input type="text" inputmode="numeric" id="nh-${s.id}" data-f="manual" data-id="${s.id}" value="${k}" ${S.manual[s.id] != null ? 'style="border-color:var(--accent)"' : ''}></td>${ref ? `<td class="n ${d ? 'diff' : ''}">${r ?? ''}</td>` : ''}</tr>`;
+    }).join('');
+    const okTot = C.keptTotal === C.n;
+    return `<h2>Strates et allocation proportionnelle</h2>
+<p class="lead">nₕ théorique = Nₕ × n / N. Les valeurs entières sont obtenues par la méthode des plus forts restes (Hamilton). Vous pouvez corriger un quota à la main : il est alors surligné et le total est contrôlé.</p>
+<div class="card"><div class="fields">
+ <label class="f">Mode de calcul des strates<select id="f-mode" data-f="mode"><option value="indep" ${S.mode === 'indep' ? 'selected' : ''}>Produit des parts (indépendance)</option><option value="import" ${S.mode === 'import' ? 'selected' : ''} ${S.imported ? '' : 'disabled'}>Effectifs importés${S.imported ? '' : ' (aucun fichier)'}</option></select></label>
+ <label class="f">Arrondi<select id="f-alloc" data-f="alloc"><option value="hamilton" ${S.alloc === 'hamilton' ? 'selected' : ''}>Plus forts restes sur les strates</option><option value="marges" ${S.alloc === 'marges' ? 'selected' : ''}>Plus forts restes + respect des marges</option></select><small>« Respect des marges » ajuste pour que chaque variable retrouve son arrondi propre (tableau 4).</small></label>
+</div>
+<div class="row mt"><span class="chip ${okTot ? 'ok' : 'bad'}">Σ nₕ = ${fmt(C.keptTotal, 0)} ${okTot ? '= n' : '≠ n = ' + C.n}</span>
+${C.al.balanced === true ? '<span class="chip ok">Marges respectées</span>' : ''}${C.al.balanced === false ? '<span class="chip warn">Marges non atteignables</span>' : ''}
+${C.manualCount ? `<span class="chip warn">${C.manualCount} quota(s) modifié(s)</span><button class="b sm" data-act="reset-manual">Rétablir le calcul</button>` : ''}
+${ref ? `<button class="b sm" data-act="apply-ref">Appliquer les quotas du document</button><span class="chip ${diffs ? 'warn' : 'ok'}">${diffs ? diffs + ' écart(s) avec le document' : 'Identique au document'}</span>` : ''}</div>
+${C.issues.map(x => `<div class="note">${esc(x)}</div>`).join('')}</div>
+<div class="tablewrap mt" style="max-height:520px;overflow:auto"><table><thead><tr><th>Strate</th>${V.map(v => `<th>${esc(v.name)}</th>`).join('')}<th class="n">Part %</th><th class="n">Pop. Nₕ</th><th class="n">Éch. théor.</th><th class="n">Éch. retenu nₕ</th>${ref ? '<th class="n">Réf. document</th>' : ''}</tr></thead><tbody>${rows}
+<tr class="total"><td>Total</td>${V.map(() => '<td></td>').join('')}<td class="n">100</td><td class="n">${fmt(C.Ntot)}</td><td class="n">${fmt(C.n)}</td><td class="n">${fmt(C.keptTotal, 0)}</td>${ref ? `<td class="n">${fmt(Object.values(ref).reduce((a, b) => a + b, 0), 0)}</td>` : ''}</tr></tbody></table></div>
+<h2 class="mt">Ventilation par variable</h2>
+<p class="lead">Colonne « Éch. retenu » : plus forts restes appliqués à la variable seule (tableau 4 du document). Colonnes « croisé » : somme des quotas de strates ci-dessus.</p>
+${S.vars.map((v, vi) => {
+      const first = S.vars[0];
+      return `<div class="tablewrap mt"><table><thead><tr><th>${esc(v.name)}</th><th class="n">Pop. Nₖ</th><th class="n">Part</th><th class="n">Éch. théor.</th><th class="n">Éch. retenu</th><th class="n">Σ croisé</th>${vi > 0 ? first.levels.map(l => `<th class="n">${esc(l.label)}</th>`).join('') : ''}<th>Contrôle</th></tr></thead><tbody>${C.marg[vi].map((m, li) => {
+        const cr = C.cross[vi][li].n, okm = cr === m.kept;
+        const byFirst = vi > 0 ? first.levels.map(fl => C.strata.reduce((a, s, h) => a + (s.levels[vi] === m.label && s.levels[0] === fl.label ? C.kept[h] : 0), 0)) : [];
+        return `<tr><td>${esc(m.label)}</td><td class="n">${fmt(m.N, m.N % 1 ? 2 : 0)}</td><td class="n">${pct(m.part)}</td><td class="n">${fmt(m.theo)}</td><td class="n">${m.kept}</td><td class="n">${cr}</td>${byFirst.map(x => `<td class="n">${x}</td>`).join('')}<td><span class="chip ${okm ? 'ok' : 'warn'}">${okm ? 'OK' : 'écart ' + (cr - m.kept > 0 ? '+' : '') + (cr - m.kept)}</span></td></tr>`;
+      }).join('')}</tbody></table></div>`;
+    }).join('')}`;
+  }
+
+  /* ---------- Tirage ---------- */
+  function autoMap() {
+    T.map = {};
+    if (!T.reg) return;
+    const H = T.reg.headers.map(h => String(h).trim().toLowerCase());
+    S.vars.forEach(v => { const i = H.indexOf(v.name.trim().toLowerCase()); T.map[v.name] = i >= 0 ? T.reg.headers[i] : ''; });
+    T.idCol = T.reg.headers[0];
+  }
+  function rDraw() {
+    const reg = T.reg, d = T.draw;
+    return `<h2>Tirage aléatoire dans chaque strate</h2>
+<p class="lead">Tirage aléatoire simple sans remise de nₕ unités dans chaque strate, avec une graine reproductible : la même graine et la même liste redonnent le même échantillon. Des suppléants ordonnés sont tirés dans la même strate.</p>
+<div class="card"><h3>Liste nominative (base de sondage)</h3>
+<div class="row"><input type="file" id="file-reg" accept=".csv,.xlsx,.txt"><button class="b sm" data-act="tpl-reg">Télécharger un modèle CSV</button></div>
+${reg ? `<p class="muted">${fmt(reg.rows.length, 0)} lignes lues. Associez chaque variable de stratification à une colonne :</p>
+<div class="fields">${S.vars.map((v, i) => `<label class="f">${esc(v.name)}<select id="map-${i}" data-f="map" data-v="${esc(v.name)}"><option value="">— colonne —</option>${reg.headers.map(h => `<option ${T.map[v.name] === h ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select></label>`).join('')}
+<label class="f">Colonne d'identifiant<select id="idcol" data-f="idcol">${reg.headers.map(h => `<option ${T.idCol === h ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select></label></div>` : '<p class="muted">Chargez un fichier CSV ou XLSX avec une ligne par individu et une colonne par variable de stratification.</p>'}
+<div class="fields mt"><label class="f">Graine aléatoire<input type="text" id="f-seed" data-f="seed" value="${esc(S.seed)}"></label>
+<label class="f">Suppléants par strate<select id="f-reserve" data-f="reserve">${[0, 1, 2, 3].map(k => `<option ${S.reserve === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label></div>
+<div class="row mt"><button class="b pri" data-act="draw" ${reg ? '' : 'disabled'}>Tirer l'échantillon</button></div>
+${T.drawErr ? `<div class="note bad">${esc(T.drawErr)}</div>` : ''}</div>
+${d ? `<div class="card"><h3>Résultat</h3><div class="row"><span class="chip ok">${d.titulaires.length} titulaires</span><span class="chip ok">${d.suppleants.length} suppléants</span>${d.excluded ? `<span class="chip warn">${d.excluded} ligne(s) hors strates ignorée(s)</span>` : ''}</div>
+${d.missing.length ? `<div class="note bad">Strates avec trop peu d'individus dans la liste : ${d.missing.map(m => `${m.id} (${m.have}/${m.need})`).join(', ')}</div>` : ''}
+<div class="tablewrap mt" style="max-height:420px;overflow:auto"><table><thead><tr><th>Strate</th><th class="n">Rang</th><th>Identifiant</th>${S.vars.map(v => `<th>${esc(v.name)}</th>`).join('')}</tr></thead><tbody>${d.titulaires.slice(0, 300).map(t => { const r = d.records[t.rec]; return `<tr><td>${t.strate}</td><td class="n">${t.rang}</td><td>${esc(r.__id)}</td>${r.__levels.map(l => `<td>${esc(l)}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>
+${d.titulaires.length > 300 ? '<p class="muted">Aperçu des 300 premières lignes. Le fichier exporté contient tout.</p>' : ''}</div>` : ''}`;
+  }
+  function doDraw() {
+    T.drawErr = ''; T.draw = null;
+    const { headers, rows } = T.reg;
+    const miss = S.vars.filter(v => !T.map[v.name]);
+    if (miss.length) { T.drawErr = 'Associez une colonne à : ' + miss.map(v => v.name).join(', '); return; }
+    const norm = s => String(s).trim().toLowerCase();
+    const lookup = S.vars.map(v => new Map(v.levels.map(l => [norm(l.label), l.label])));
+    const hi = S.vars.map(v => headers.indexOf(T.map[v.name])), ii = headers.indexOf(T.idCol);
+    const records = []; let excluded = 0;
+    rows.forEach((r, k) => {
+      const lv = hi.map((h, vi) => lookup[vi].get(norm(r[h] ?? '')));
+      if (lv.some(x => x === undefined)) { excluded++; return; }
+      records.push({ __levels: lv, __id: ii >= 0 && r[ii] !== '' ? r[ii] : 'ligne ' + (k + 2) });
+    });
+    const out = E.drawSample(C.strata, C.kept, S.reserve, records, S.vars, S.seed);
+    T.draw = Object.assign(out, { records, excluded });
+  }
+
+  /* ---------- Estimation ---------- */
+  function estRows() { return C.strata.map((s, i) => ({ id: s.id, levels: s.levels, Nh: s.N, nh: C.kept[i], y: S.est[s.id] })).filter(r => r.nh > 0); }
+  function estCompute() {
+    const rows = estRows().map(r => ({ Nh: r.Nh, nh: r.nh, p: r.y === undefined || r.y === '' ? null : Math.min(1, r.y / r.nh) }));
+    return E.stratifiedEstimate(rows, C.z);
+  }
+  function rEst() {
+    if (C.tooMany) return '';
+    const rows = estRows(), est = estCompute();
+    return `<h2>Estimation à partir des réponses</h2>
+<p class="lead">Après la collecte, saisissez pour chaque strate le nombre de réponses positives yₕ (par exemple « satisfaits »). L'application calcule P̂st = Σ (Nₕ/N)·p̂ₕ, sa variance et l'intervalle de confiance P̂st ± z·√V.</p>
+${est ? `<div class="card"><div class="row"><div><div class="muted">Proportion estimée P̂st</div><div class="big">${pct(est.P)}</div></div><div><div class="muted">Intervalle à ${S.zc ? 'z = ' + S.zc : S.conf + ' %'}</div><div class="big" style="font-size:22px">${pct(est.low)} à ${pct(est.high)}</div></div><div><div class="muted">Erreur type</div><div class="mono">${fmt(est.se * 100, 3)} points</div></div></div>
+${est.dropped ? `<div class="note">${est.dropped} strate(s) sans réponse saisie sont écartées : les poids sont recalculés sur les strates renseignées.</div>` : ''}</div>` : '<div class="note">Saisissez au moins une valeur yₕ pour obtenir l\'estimation.</div>'}
+<div class="tablewrap mt" style="max-height:520px;overflow:auto"><table><thead><tr><th>Strate</th>${S.vars.map(v => `<th>${esc(v.name)}</th>`).join('')}<th class="n">Nₕ</th><th class="n">nₕ</th><th class="n">yₕ (positifs)</th><th class="n">p̂ₕ</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.id}</td>${r.levels.map(l => `<td>${esc(l)}</td>`).join('')}<td class="n">${fmt(r.Nh)}</td><td class="n">${r.nh}</td><td class="n"><input type="text" inputmode="numeric" id="y-${r.id}" data-f="est" data-id="${r.id}" value="${r.y ?? ''}"></td><td class="n">${r.y === undefined || r.y === '' ? '—' : pct(Math.min(1, r.y / r.nh), 1)}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+
+  /* ---------- Export ---------- */
+  function rExport() {
+    return `<h2>Export et sauvegarde</h2>
+<p class="lead">Le classeur Excel contient les paramètres, les strates, les ventilations et, si le tirage a été fait, la liste des titulaires et des suppléants.</p>
+<div class="card"><div class="row"><button class="b pri" data-act="xlsx">Télécharger le classeur Excel</button><button class="b" data-act="csv">Strates en CSV</button></div></div>
+<div class="card"><h3>Projet</h3><p class="muted" style="margin-top:0">Enregistrez les paramètres dans un fichier pour les partager avec l'équipe, puis rouvrez-les ici.</p><div class="row"><button class="b" data-act="savejson">Enregistrer le projet (.json)</button><input type="file" id="file-proj" accept=".json"></div></div>`;
+  }
+  const slug = () => S.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'projet';
+  function exportXLSX() {
+    const z = C.z, s = C.size;
+    const params = [['Paramètre', 'Valeur'], ['Projet', S.name], ['Population N', C.Ntot], ['Niveau de confiance (z)', { v: z, fmt: 'dec' }], ['Proportion p', S.p / 100], ['Marge d\'erreur e', S.e / 100], ['n0 = z²pq/e²', { v: s.n0, fmt: 'dec' }], ['n = n0 / [1+(n0−1)/N] (brut)', { v: s.nRaw, fmt: 'dec' }], ['Taille retenue n', C.n], ['Taux de sondage f = n/N', { v: C.n / C.Ntot, fmt: 'pct' }], ['Graine du tirage', S.seed], ['Suppléants par strate', S.reserve]];
+    const V = S.vars.map(v => v.name);
+    const strata = [['Strate', ...V, 'Part', 'Pop. Nh', 'Éch. théorique', 'Éch. retenu nh']];
+    C.strata.forEach((st, i) => strata.push([st.id, ...st.levels, { v: st.part, fmt: 'pct' }, { v: st.N, fmt: 'dec' }, { v: C.al.theo[i], fmt: 'dec' }, C.kept[i]]));
+    strata.push(['Total', ...V.map(() => ''), { v: 1, fmt: 'pct' }, { v: C.Ntot, fmt: 'dec' }, { v: C.n, fmt: 'dec' }, C.keptTotal]);
+    const marg = [['Variable', 'Modalité', 'Pop. Nk', 'Part', 'Éch. théorique', 'Éch. retenu', 'Σ croisé']];
+    S.vars.forEach((v, vi) => C.marg[vi].forEach((m, li) => marg.push([v.name, m.label, { v: m.N, fmt: 'dec' }, { v: m.part, fmt: 'pct' }, { v: m.theo, fmt: 'dec' }, m.kept, C.cross[vi][li].n])));
+    const sheets = [{ name: 'Paramètres', rows: params, widths: [34, 30] }, { name: 'Strates', rows: strata, widths: [9, ...V.map(() => 16), 10, 10, 14, 14] }, { name: 'Ventilation', rows: marg, widths: [18, 18, 10, 10, 14, 12, 10] }];
+    if (T.draw) {
+      const head = ['Strate', 'Rang', 'Identifiant', ...V];
+      const rowsOf = list => [head, ...list.map(t => { const r = T.draw.records[t.rec]; return [t.strate, t.rang, r.__id, ...r.__levels]; })];
+      sheets.push({ name: 'Titulaires', rows: rowsOf(T.draw.titulaires), widths: [9, 7, 20, ...V.map(() => 16)] }, { name: 'Suppléants', rows: rowsOf(T.draw.suppleants), widths: [9, 7, 20, ...V.map(() => 16)] });
+    }
+    const est = estCompute();
+    if (est) sheets.push({ name: 'Estimation', rows: [['Indicateur', 'Valeur'], ['P̂st', { v: est.P, fmt: 'pct' }], ['Erreur type', { v: est.se, fmt: 'pct' }], ['Borne basse', { v: est.low, fmt: 'pct' }], ['Borne haute', { v: est.high, fmt: 'pct' }]], widths: [20, 14] });
+    IO.download(IO.buildXLSX(sheets), 'echantillon_' + slug() + '.xlsx');
+  }
+
+  /* ---------- Importation de strates ---------- */
+  function importStrataTable(rows) {
+    if (rows.length < 2) throw new Error('Le fichier est vide.');
+    const head = rows[0].map(h => String(h).trim());
+    let ci = head.findIndex(h => /^(effectif|effectifs|n|nh|pop|population)$/i.test(h));
+    if (ci < 0) ci = head.length - 1;
+    const vcols = head.map((h, i) => i).filter(i => i !== ci && head[i] !== '' && !/^(strate|id|part)/i.test(head[i]));
+    if (!vcols.length) throw new Error('Aucune colonne de variable trouvée.');
+    const data = [];
+    rows.slice(1).forEach(r => { const N = parseNum(r[ci]); if (N === null) return; data.push({ levels: vcols.map(i => String(r[i] ?? '').trim()), N }); });
+    if (!data.length) throw new Error('Aucun effectif numérique trouvé dans la colonne « ' + head[ci] + ' ».');
+    const vars = vcols.map((ic, vi) => { const m = new Map(); data.forEach(d => m.set(d.levels[vi], (m.get(d.levels[vi]) || 0) + d.N)); return { name: head[ic], levels: [...m].map(([label, count]) => ({ label, count: Math.round(count * 100) / 100 })) }; });
+    S.vars = vars; S.imported = data.map((d, i) => ({ id: 'S' + String(i + 1).padStart(2, '0'), levels: d.levels, N: d.N }));
+    S.N = Math.round(data.reduce((a, d) => a + d.N, 0) * 100) / 100; S.mode = 'import'; S.manual = {}; S.reference = null; S.est = {}; S.presetId = 'custom';
+    T.draw = null; autoMap();
+    return data.length;
+  }
+
+  /* ---------- Événements ---------- */
+  document.addEventListener('input', ev => {
+    const t = ev.target, f = t.dataset && t.dataset.f; if (!f) return;
+    const vi = +t.dataset.vi, li = +t.dataset.li;
+    switch (f) {
+      case 'name': S.name = t.value; save(); return;
+      case 'N': { const x = parseNum(t.value); if (x > 0) { S.N = x; } break; }
+      case 'conf': if (t.value === 'custom') { S.zc = S.zc || 1.96; } else { S.zc = null; S.conf = +t.value; } break;
+      case 'zc': { const x = parseNum(t.value); if (x > 0) S.zc = x; break; }
+      case 'p': { const x = parseNum(t.value); if (x > 0 && x < 100) S.p = x; break; }
+      case 'e': { const x = parseNum(t.value); if (x > 0 && x < 100) S.e = x; break; }
+      case 'nFixed': { const x = parseNum(t.value); S.nFixed = x && x > 0 ? x : null; break; }
+      case 'vname': S.vars[vi].name = t.value; T.draw = null; break;
+      case 'llabel': S.vars[vi].levels[li].label = t.value; T.draw = null; break;
+      case 'lcount': { const x = parseNum(t.value); S.vars[vi].levels[li].count = x === null ? 0 : x; break; }
+      case 'lpct': { const x = parseNum(t.value); S.vars[vi].levels[li].count = x === null ? 0 : Math.round(x * S.N) / 100; break; }
+      case 'mode': S.mode = t.value; S.manual = {}; break;
+      case 'alloc': S.alloc = t.value; S.manual = {}; break;
+      case 'manual': { const x = parseNum(t.value); if (t.value.trim() === '') delete S.manual[t.dataset.id]; else if (x !== null && x >= 0) S.manual[t.dataset.id] = Math.round(x); break; }
+      case 'seed': S.seed = t.value; save(); return;
+      case 'reserve': S.reserve = +t.value; break;
+      case 'map': T.map[t.dataset.v] = t.value; return;
+      case 'idcol': T.idCol = t.value; return;
+      case 'est': { const x = parseNum(t.value); if (t.value.trim() === '' || x === null) delete S.est[t.dataset.id]; else S.est[t.dataset.id] = Math.max(0, x); break; }
+      default: return;
+    }
+    if (['N', 'conf', 'vname', 'llabel', 'lcount', 'lpct', 'mode'].includes(f)) { if (f !== 'mode' && S.mode !== 'import') S.manual = {}; }
+    if (f === 'N' && S.mode === 'import') { /* N vient du fichier */ }
+    render();
+  });
+  document.addEventListener('change', async ev => {
+    const t = ev.target;
+    if (t.id === 'preset') {
+      const p = window.PRESETS.find(x => x.id === t.value);
+      S = p ? fromPreset(p) : blank(); T = { reg: null, map: {}, draw: null, msg: '' }; render(); return;
+    }
+    try {
+      if (t.id === 'file-strata' && t.files[0]) {
+        const n = importStrataTable(await IO.readTableFile(t.files[0])); T.msg = n + ' strates importées. Variables déduites : ' + S.vars.map(v => v.name).join(', ') + '.'; T.msgOk = true; render();
+      } else if (t.id === 'file-reg' && t.files[0]) {
+        const rows = await IO.readTableFile(t.files[0]);
+        T.reg = { headers: rows[0].map(h => String(h).trim()), rows: rows.slice(1) }; T.draw = null; autoMap(); render();
+      } else if (t.id === 'file-proj' && t.files[0]) {
+        S = Object.assign(blank(), JSON.parse(await t.files[0].text())); T.draw = null; render();
+      }
+    } catch (e) { T.msg = 'Erreur : ' + e.message; T.msgOk = false; T.drawErr = tab === 'draw' ? e.message : ''; render(); }
+  });
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-act]'); if (!b) return;
+    const act = b.dataset.act, vi = +b.dataset.vi, li = +b.dataset.li;
+    switch (act) {
+      case 'tab': tab = b.dataset.k; break;
+      case 'addvar': S.vars.push({ name: 'Variable ' + (S.vars.length + 1), levels: [{ label: 'Modalité 1', count: S.N / 2 }, { label: 'Modalité 2', count: S.N / 2 }] }); S.manual = {}; break;
+      case 'delvar': if (S.vars.length > 1) { S.vars.splice(vi, 1); S.manual = {}; } break;
+      case 'addlevel': S.vars[vi].levels.push({ label: 'Modalité ' + (S.vars[vi].levels.length + 1), count: 0 }); break;
+      case 'dellevel': if (S.vars[vi].levels.length > 1) { S.vars[vi].levels.splice(li, 1); S.manual = {}; } break;
+      case 'to-indep': S.mode = 'indep'; S.manual = {}; S.reference = null; break;
+      case 'reset-manual': S.manual = {}; break;
+      case 'apply-ref': S.manual = Object.assign({}, S.reference); break;
+      case 'draw': doDraw(); break;
+      case 'xlsx': exportXLSX(); return;
+      case 'csv': { const rows = [['Strate', ...S.vars.map(v => v.name), 'Part', 'Nh', 'nh theorique', 'nh retenu']]; C.strata.forEach((s, i) => rows.push([s.id, ...s.levels, fmt(s.part * 100, 4), fmt(s.N), fmt(C.al.theo[i]), C.kept[i]])); IO.download(IO.toCSV(rows), 'strates_' + slug() + '.csv', 'text/csv;charset=utf-8'); return; }
+      case 'savejson': IO.download(JSON.stringify(S, null, 1), 'projet_' + slug() + '.json', 'application/json'); return;
+      case 'tpl-strata': IO.download(IO.toCSV([[...S.vars.map(v => v.name), 'Effectif'], ...S.vars[0].levels.map(l => [l.label, ...S.vars.slice(1).map(v => v.levels[0].label), 0])]), 'modele_strates.csv', 'text/csv;charset=utf-8'); return;
+      case 'tpl-reg': IO.download(IO.toCSV([['Matricule', ...S.vars.map(v => v.name)], ['E0001', ...S.vars.map(v => v.levels[0].label)], ['E0002', ...S.vars.map(v => v.levels[v.levels.length - 1].label)]]), 'modele_liste_nominative.csv', 'text/csv;charset=utf-8'); return;
+    }
+    render();
+  });
+
+  load(); render();
+  window.__app = { get S() { return S; }, get C() { return C; }, render, importStrataTable };
+})();
+</script>
+</body>
+</html>

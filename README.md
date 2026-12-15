@@ -12,13 +12,13 @@ construite sur le document « Travaux d'échantillonnage » (Projet 1 : ENSETP 2
 6. **Export** : classeur Excel (paramètres, strates, ventilation, titulaires, suppléants, estimation) et projet .json.
 
 ## Utiliser sans hébergement
-Ouvrir `ancept-echantillonnage.html` dans un navigateur (fichier unique, fonctionne hors ligne).
+Ouvrir `ensetp-echantillonnage.html` dans un navigateur (fichier unique, fonctionne hors ligne).
 
 ## Déployer sur Render (gratuit, site statique)
 1. Créer un dépôt GitHub et y envoyer ce dossier (`public/`, `render.yaml`, ...).
 2. Sur render.com : **New +** → **Static Site** → choisir le dépôt.
 3. Renseigner : *Build Command* vide (ou `echo ok`), *Publish Directory* = `public`. (Ou **New +** → **Blueprint** : `render.yaml` fait tout.)
-4. Valider : l'adresse `https://ancept-echantillonnage.onrender.com` est active en quelques minutes ; chaque `git push` redéploie.
+4. Valider : l'adresse `https://ensetp-echantillonnage.onrender.com` est active en quelques minutes ; chaque `git push` redéploie.
 Alternatives équivalentes : Netlify (glisser-déposer du dossier `public`), Cloudflare Pages, GitHub Pages.
 
 ## Vérification
