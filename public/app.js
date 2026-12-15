@@ -9,12 +9,17 @@
   const MAX_STRATA = 5000, MAX_BALANCE = 250;
 
   /* ---------- État ---------- */
+  const KEY = 'ensetp-echantillonnage-v1', KEY2 = 'ensetp-reglages-v1', KEY3 = 'ensetp-modeles-v1';
+  let CFG = Object.assign({ org: 'ENSETP', subtitle: 'plan de sondage stratifié proportionnel', defaults: { conf: 95, p: 50, e: 5, reserve: 2 } }, window.CONFIG || {});
+  let MODELS = [];
+  function loadCfg() { try { const j = localStorage.getItem(KEY2); if (j) { const c = JSON.parse(j); CFG = Object.assign(CFG, c, { defaults: Object.assign({}, CFG.defaults, c.defaults) }); } const m = localStorage.getItem(KEY3); if (m) MODELS = JSON.parse(m); } catch (e) {} }
+  function saveCfg() { try { localStorage.setItem(KEY2, JSON.stringify({ org: CFG.org, subtitle: CFG.subtitle, defaults: CFG.defaults })); localStorage.setItem(KEY3, JSON.stringify(MODELS)); } catch (e) {} }
   function blank() {
     return {
-      name: 'Nouveau projet', N: 1000, conf: 95, zc: null, p: 50, e: 5, nFixed: null,
+      name: 'Nouveau projet', N: 1000, conf: CFG.defaults.conf, zc: null, p: CFG.defaults.p, e: CFG.defaults.e, nFixed: null,
       vars: [{ name: 'Sexe', levels: [{ label: 'Homme', count: 500 }, { label: 'Femme', count: 500 }] }],
       mode: 'indep', imported: null, alloc: 'hamilton', manual: {}, reference: null,
-      seed: 'ANCEPT-' + new Date().getFullYear(), reserve: 2, est: {}, presetId: 'new'
+      seed: CFG.org + '-' + new Date().getFullYear(), reserve: CFG.defaults.reserve, est: {}, presetId: 'new'
     };
   }
   function fromPreset(P) {
@@ -27,7 +32,6 @@
   }
   let S = blank(), tab = 'params';
   let T = { reg: null, map: {}, draw: null, msg: '' };
-  const KEY = 'ancept-echantillonnage-v1';
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function load() { try { const j = localStorage.getItem(KEY); if (j) S = Object.assign(blank(), JSON.parse(j)); else S = fromPreset(window.PRESETS[0]); } catch (e) { S = fromPreset(window.PRESETS[0]); } }
 
@@ -54,17 +58,18 @@
   }
 
   /* ---------- Rendu ---------- */
-  const TABS = [['params', '1 · Taille de l\'échantillon'], ['pop', '2 · Population'], ['strata', '3 · Strates et allocation'], ['draw', '4 · Tirage'], ['est', '5 · Estimation'], ['export', '6 · Export']];
+  const TABS = [['params', '1 · Taille de l\'échantillon'], ['pop', '2 · Population'], ['strata', '3 · Strates et allocation'], ['draw', '4 · Tirage'], ['est', '5 · Estimation'], ['export', '6 · Export'], ['settings', '⚙ Réglages']];
   let C = null;
 
   function render() {
     const a = document.activeElement, id = a && a.id, ss = a && a.selectionStart;
     C = compute();
-    $('#preset').innerHTML = window.PRESETS.map(p => `<option value="${p.id}" ${S.presetId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('') + `<option value="new" ${S.presetId === 'new' ? 'selected' : ''}>Nouveau projet vide</option>`;
+    $('#preset').innerHTML = window.PRESETS.map(p => `<option value="${p.id}" ${S.presetId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('') + MODELS.map((m, i) => `<option value="m:${i}" ${S.presetId === 'm:' + i ? 'selected' : ''}>Modèle : ${esc(m.name)}</option>`).join('') + `<option value="new" ${S.presetId === 'new' ? 'selected' : ''}>Nouveau projet vide</option>`;
     $('#summary').innerHTML = C.tooMany ? '' :
       `<div class="stat"><span>N</span><b>${fmt(Math.round(C.Ntot ?? S.N), 0)}</b></div><div class="stat"><span>n</span><b>${fmt(C.n, 0)}</b></div><div class="stat"><span>f = n/N</span><b>${pct(C.n / (C.Ntot || S.N))}</b></div><div class="stat"><span>Strates</span><b>${C.nStrata}</b></div><div class="stat"><span>z</span><b>${fmt(C.z, 3)}</b></div>`;
     $('#tabs').innerHTML = TABS.map(([k, l]) => `<button role="tab" data-act="tab" data-k="${k}" aria-selected="${tab === k}">${l}</button>`).join('');
-    $('#panel').innerHTML = ({ params: rParams, pop: rPop, strata: rStrata, draw: rDraw, est: rEst, export: rExport }[tab])();
+    $('#panel').innerHTML = ({ params: rParams, pop: rPop, strata: rStrata, draw: rDraw, est: rEst, export: rExport, settings: rSettings }[tab])();
+    $('#brand-mark').textContent = (CFG.org || '?').trim().charAt(0).toUpperCase(); $('#brand-sub').textContent = CFG.org + ' · ' + CFG.subtitle; document.title = 'Échantillonnage ' + CFG.org;
     if (id) { const el = document.getElementById(id); if (el) { el.focus(); try { if (ss != null) el.setSelectionRange(ss, ss); } catch (e) {} } }
     save();
   }
@@ -221,6 +226,23 @@ ${est.dropped ? `<div class="note">${est.dropped} strate(s) sans réponse saisie
 <div class="card"><div class="row"><button class="b pri" data-act="xlsx">Télécharger le classeur Excel</button><button class="b" data-act="csv">Strates en CSV</button></div></div>
 <div class="card"><h3>Projet</h3><p class="muted" style="margin-top:0">Enregistrez les paramètres dans un fichier pour les partager avec l'équipe, puis rouvrez-les ici.</p><div class="row"><button class="b" data-act="savejson">Enregistrer le projet (.json)</button><input type="file" id="file-proj" accept=".json"></div></div>`;
   }
+  function rSettings() {
+    const D = CFG.defaults;
+    return `<h2>Réglages</h2>
+<p class="lead">Ces réglages se modifient ici, sans toucher aux fichiers ni redéployer le site. Ils sont conservés dans ce navigateur. Pour les donner à un collègue, exportez-les, puis qu'il les importe.</p>
+<div class="grid2"><div class="card"><h3>Identité de l'application</h3><div class="fields">
+ <label class="f">Sigle de l'organisation<input type="text" id="cfg-org" data-f="cfg-org" value="${esc(CFG.org)}"></label>
+ <label class="f">Sous-titre<input type="text" id="cfg-sub" data-f="cfg-sub" value="${esc(CFG.subtitle)}"></label></div>
+<h3 class="mt">Valeurs par défaut d'un nouveau projet</h3><div class="fields">
+ <label class="f">Niveau de confiance<select id="cfg-conf" data-f="cfg-conf">${[90, 95, 98, 99].map(c => `<option value="${c}" ${D.conf === c ? 'selected' : ''}>${c} %</option>`).join('')}</select></label>
+ <label class="f">Proportion p (%)<input type="text" inputmode="decimal" id="cfg-p" data-f="cfg-p" value="${D.p}"></label>
+ <label class="f">Marge d'erreur e (%)<input type="text" inputmode="decimal" id="cfg-e" data-f="cfg-e" value="${D.e}"></label>
+ <label class="f">Suppléants par strate<select id="cfg-res" data-f="cfg-res">${[0, 1, 2, 3].map(k => `<option ${D.reserve === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label></div>
+<div class="row mt"><button class="b" data-act="export-cfg">Exporter les réglages</button><input type="file" id="file-cfg" accept=".json"></div></div>
+<div class="card"><h3>Modèles de projet</h3><p class="muted" style="margin-top:0">Enregistrez le projet en cours (population, variables, strates) pour le retrouver dans la liste en haut de page.</p>
+<div class="row"><input type="text" id="model-name" data-f="model-name" placeholder="${esc(S.name)}" style="flex:1"><button class="b pri" data-act="save-model">Enregistrer comme modèle</button></div>
+${MODELS.length ? `<div class="tablewrap mt"><table><tbody>${MODELS.map((m, i) => `<tr><td>${esc(m.name)}</td><td class="n"><button class="b sm ghost" data-act="del-model" data-i="${i}">Supprimer</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Aucun modèle enregistré.</p>'}</div></div>`;
+  }
   const slug = () => S.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'projet';
   function exportXLSX() {
     const z = C.z, s = C.size;
@@ -284,6 +306,13 @@ ${est.dropped ? `<div class="note">${est.dropped} strate(s) sans réponse saisie
       case 'map': T.map[t.dataset.v] = t.value; return;
       case 'idcol': T.idCol = t.value; return;
       case 'est': { const x = parseNum(t.value); if (t.value.trim() === '' || x === null) delete S.est[t.dataset.id]; else S.est[t.dataset.id] = Math.max(0, x); break; }
+      case 'cfg-org': CFG.org = t.value; saveCfg(); break;
+      case 'cfg-sub': CFG.subtitle = t.value; saveCfg(); break;
+      case 'cfg-conf': CFG.defaults.conf = +t.value; saveCfg(); return;
+      case 'cfg-p': { const x = parseNum(t.value); if (x > 0 && x < 100) { CFG.defaults.p = x; saveCfg(); } return; }
+      case 'cfg-e': { const x = parseNum(t.value); if (x > 0 && x < 100) { CFG.defaults.e = x; saveCfg(); } return; }
+      case 'cfg-res': CFG.defaults.reserve = +t.value; saveCfg(); return;
+      case 'model-name': T.modelName = t.value; return;
       default: return;
     }
     if (['N', 'conf', 'vname', 'llabel', 'lcount', 'lpct', 'mode'].includes(f)) { if (f !== 'mode' && S.mode !== 'import') S.manual = {}; }
@@ -294,6 +323,7 @@ ${est.dropped ? `<div class="note">${est.dropped} strate(s) sans réponse saisie
     const t = ev.target;
     if (t.id === 'preset') {
       const p = window.PRESETS.find(x => x.id === t.value);
+      if (t.value.startsWith('m:') && MODELS[+t.value.slice(2)]) { S = Object.assign(blank(), JSON.parse(JSON.stringify(MODELS[+t.value.slice(2)].state)), { presetId: t.value }); } else
       S = p ? fromPreset(p) : blank(); T = { reg: null, map: {}, draw: null, msg: '' }; render(); return;
     }
     try {
@@ -302,6 +332,8 @@ ${est.dropped ? `<div class="note">${est.dropped} strate(s) sans réponse saisie
       } else if (t.id === 'file-reg' && t.files[0]) {
         const rows = await IO.readTableFile(t.files[0]);
         T.reg = { headers: rows[0].map(h => String(h).trim()), rows: rows.slice(1) }; T.draw = null; autoMap(); render();
+      } else if (t.id === 'file-cfg' && t.files[0]) {
+        const c = JSON.parse(await t.files[0].text()); CFG = Object.assign(CFG, { org: c.org || CFG.org, subtitle: c.subtitle || CFG.subtitle, defaults: Object.assign({}, CFG.defaults, c.defaults) }); if (Array.isArray(c.models)) MODELS = c.models; saveCfg(); render();
       } else if (t.id === 'file-proj' && t.files[0]) {
         S = Object.assign(blank(), JSON.parse(await t.files[0].text())); T.draw = null; render();
       }
@@ -320,6 +352,9 @@ ${est.dropped ? `<div class="note">${est.dropped} strate(s) sans réponse saisie
       case 'reset-manual': S.manual = {}; break;
       case 'apply-ref': S.manual = Object.assign({}, S.reference); break;
       case 'draw': doDraw(); break;
+      case 'save-model': { const nm = (T.modelName || S.name || 'Modèle').trim(); const st = JSON.parse(JSON.stringify(S)); delete st.presetId; MODELS = MODELS.filter(m => m.name !== nm); MODELS.push({ name: nm, state: st }); saveCfg(); T.modelName = ''; break; }
+      case 'del-model': MODELS.splice(+b.dataset.i, 1); saveCfg(); break;
+      case 'export-cfg': IO.download(JSON.stringify({ org: CFG.org, subtitle: CFG.subtitle, defaults: CFG.defaults, models: MODELS }, null, 1), 'reglages_' + slug() + '.json', 'application/json'); return;
       case 'xlsx': exportXLSX(); return;
       case 'csv': { const rows = [['Strate', ...S.vars.map(v => v.name), 'Part', 'Nh', 'nh theorique', 'nh retenu']]; C.strata.forEach((s, i) => rows.push([s.id, ...s.levels, fmt(s.part * 100, 4), fmt(s.N), fmt(C.al.theo[i]), C.kept[i]])); IO.download(IO.toCSV(rows), 'strates_' + slug() + '.csv', 'text/csv;charset=utf-8'); return; }
       case 'savejson': IO.download(JSON.stringify(S, null, 1), 'projet_' + slug() + '.json', 'application/json'); return;
@@ -329,6 +364,6 @@ ${est.dropped ? `<div class="note">${est.dropped} strate(s) sans réponse saisie
     render();
   });
 
-  load(); render();
+  loadCfg(); load(); render();
   window.__app = { get S() { return S; }, get C() { return C; }, render, importStrataTable };
 })();

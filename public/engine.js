@@ -1,4 +1,4 @@
-/* Moteur de calcul d'échantillonnage — ANCEPT
+/* Moteur de calcul d'échantillonnage — ENSETP
  * Reprend fidèlement les formules du document « Travaux d'échantillonnage » (ENSETP 2025-2026) :
  *   n0 = z²·p·q / e²            n = n0 / [1 + (n0 − 1)/N]
  *   Ph = ΠP(modalités)          Nh = N·Ph          nh = Nh·(n/N)   (arrondi : plus forts restes)
