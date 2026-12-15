@@ -1,4 +1,4 @@
-# Échantillonnage ANCEPT
+# Échantillonnage ENSETP
 
 Application web (site statique, sans serveur ni base de données) pour calculer un échantillon stratifié proportionnel,
 construite sur le document « Travaux d'échantillonnage » (Projet 1 : ENSETP 2025-2026).
